@@ -14,9 +14,10 @@ main()
     consoleinit();
     printkinit();
     printk("\n");
-    printk("xv6 kernel is booting\n");
+    printk("Kernel says hello\n");
     printk("\n");
     kinit();            // physical page allocator
+    printk("Available pages: %d\n", free_pages());
     kvminit();          // create kernel page table
     kvminithart();      // turn on paging
     procinit();         // process table
