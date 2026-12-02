@@ -110,3 +110,49 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_fortune(void)
+{
+  static const char *fortunes[] = {
+    "A smooth sea never made a skilled sailor.",
+    "The early bird gets the worm, but the second mouse gets the cheese.",
+    "Do not worry about tomorrow; it may bring its own coffee.",
+    "A byte saved is a byte earned.",
+    "If at first you do not succeed, call it version 1.0.",
+    "The best way out is always through.",
+    "A little progress each day adds up to big results.",
+    "There are 10 kinds of people: those who understand binary and those who do not."
+  };
+  static uint sequence;
+  uint64 p;
+  uint seed;
+  int n;
+  int len;
+  int copied;
+  int count = sizeof(fortunes) / sizeof(fortunes[0]);
+  struct proc *pr = myproc();
+
+  argaddr(0, &p);
+  argint(1, &n);
+  if (n <= 0)
+    return -1;
+
+  // Mix the clock with a changing sequence so consecutive calls within
+  // one tick do not always choose the same entry.
+  acquire(&tickslock);
+  seed = ticks ^ (++sequence) ^ (uint)pr->pid;
+  release(&tickslock);
+  seed ^= seed << 13;
+  seed ^= seed >> 17;
+  seed ^= seed << 5;
+
+  const char *quote = fortunes[seed % count];
+  len = strlen(quote);
+  copied = len < n - 1 ? len : n - 1;
+  if (copied > 0 && copyout(pr->pagetable, pr->sz, p, (char *)quote, copied) < 0)
+    return -1;
+  if (copyout(pr->pagetable, pr->sz, p + copied, "", 1) < 0)
+    return -1;
+  return copied;
+}
