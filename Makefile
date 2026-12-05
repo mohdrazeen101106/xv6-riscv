@@ -152,6 +152,7 @@ UPROGS=\
 	$U/_dorphan\
 	$U/_sync\
 	$U/_pingpong\
+	$U/_primes\
 	$U/_sleep\
 	$U/_fortune\
 
